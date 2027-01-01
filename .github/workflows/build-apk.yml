@@ -10,6 +10,8 @@ jobs:
   build:
     name: Build ${{ matrix.buildType }} APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -39,3 +41,42 @@ jobs:
           name: app-${{ matrix.buildType }}
           path: app/build/outputs/apk/${{ matrix.buildType }}/*.apk
           if-no-files-found: error
+
+  publish:
+    name: Publish public APK release
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: app-release
+          path: dist
+
+      - name: Publish GitHub release and print download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" dist/app-release.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated APK build from commit ${GITHUB_SHA}." \
+            --latest
+
+          apk_url="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/app-release.apk"
+          mirror_url="https://ghproxy.net/${apk_url}"
+
+          echo "APK download: $apk_url"
+          echo "ghproxy mirror: $mirror_url"
+          {
+            echo "### Public APK release"
+            echo ""
+            echo "- APK: [$apk_url]($apk_url)"
+            echo "- ghproxy mirror: [$mirror_url]($mirror_url)"
+          } >> "$GITHUB_STEP_SUMMARY"
