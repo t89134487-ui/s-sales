@@ -20,6 +20,7 @@ android {
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(requireNotNull(releaseSigning["storeFile"]))
+                storeType = "JKS"
                 storePassword = requireNotNull(releaseSigning["storePassword"])
                 keyAlias = requireNotNull(releaseSigning["keyAlias"])
                 keyPassword = requireNotNull(releaseSigning["keyPassword"])
@@ -37,7 +38,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }

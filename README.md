@@ -1,12 +1,8 @@
 # s-sales
 
-The GitHub Actions release APK is signed using a dedicated Android keystore.
-Configure these repository Actions secrets before running the workflow:
-
-- `ANDROID_KEYSTORE_BASE64`: base64-encoded keystore file
-- `ANDROID_KEYSTORE_PASSWORD`: keystore password
-- `ANDROID_KEY_ALIAS`: signing key alias
-- `ANDROID_KEY_PASSWORD`: signing key password
-
-The release build fails if any signing secret is missing; the private key is
-never stored in the repository.
+GitHub Actions builds an optimized, signed release APK only. The workflow
+generates a temporary signing key for each build and does not require signing
+secrets. Because each build has a different signing identity, uninstall the
+previous APK before installing a later build; uninstalling removes the app's
+local data. This is intended for one-off personal installs, not publishing or
+in-place updates.
