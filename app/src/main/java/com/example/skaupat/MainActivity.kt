@@ -208,7 +208,7 @@ private fun discountedProductsQuery(storeId: String, offset: Int): String = """
           queryString: ""
           from: $offset
           limit: $SALE_PAGE_SIZE
-          filters: [{ key: "labels", value: ["DISCOUNTED"] }]
+          filters: [{ key: labels, value: ["DISCOUNTED"] }]
         ) {
           total
           from
