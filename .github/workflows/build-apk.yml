@@ -30,33 +30,6 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Generate temporary release signing key
-        if: matrix.buildType == 'release'
-        run: |
-          set -euo pipefail
-          keystore="$RUNNER_TEMP/release-signing.jks"
-          password="$(openssl rand -hex 32)"
-          echo "::add-mask::$password"
-
-          keytool -genkeypair \
-            -noprompt \
-            -keystore "$keystore" \
-            -storetype JKS \
-            -alias release \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=s-sales Personal APK" \
-            -storepass "$password" \
-            -keypass "$password"
-
-          {
-            echo "ANDROID_KEYSTORE_FILE=$keystore"
-            echo "ANDROID_KEYSTORE_PASSWORD=$password"
-            echo "ANDROID_KEY_ALIAS=release"
-            echo "ANDROID_KEY_PASSWORD=$password"
-          } >> "$GITHUB_ENV"
-
       - name: Build ${{ matrix.buildType }} APK
         run: gradle assemble${{ matrix.buildType == 'debug' && 'Debug' || 'Release' }}
 
