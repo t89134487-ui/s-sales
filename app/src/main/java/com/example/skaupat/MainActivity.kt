@@ -28,7 +28,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App() {
     val stores = listOf(
-        Store("Prisma Lielahti", "697940575", "s-kaupat-selected-store=697940575")
+        Store("Prisma Lielahti", "697940575", "s-kaupat-selected-store=697940575"),
+        Store("Prisma Kaleva noutolokero", "517609418", "s-kaupat-selected-store=517609418")
     )
     var selected by remember { mutableStateOf(stores.first()) }
     var expanded by remember { mutableStateOf(false) }
