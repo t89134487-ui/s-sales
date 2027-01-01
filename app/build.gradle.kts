@@ -4,9 +4,28 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseSigning = mapOf(
+    "storeFile" to System.getenv("ANDROID_KEYSTORE_FILE"),
+    "storePassword" to System.getenv("ANDROID_KEYSTORE_PASSWORD"),
+    "keyAlias" to System.getenv("ANDROID_KEY_ALIAS"),
+    "keyPassword" to System.getenv("ANDROID_KEY_PASSWORD"),
+)
+val hasReleaseSigning = releaseSigning.values.all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.example.skaupat"
     compileSdk = 34
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseSigning["storeFile"]))
+                storePassword = requireNotNull(releaseSigning["storePassword"])
+                keyAlias = requireNotNull(releaseSigning["keyAlias"])
+                keyPassword = requireNotNull(releaseSigning["keyPassword"])
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.skaupat"
@@ -19,6 +38,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
